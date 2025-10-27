@@ -5,14 +5,15 @@ This agent can tell you the current time in different cities around the world.
 
 import os
 from dotenv import load_dotenv
-from first_agent.agent import root_agent
+from google import genai
+from first_agent.agent import get_current_time
 
 # Load environment variables
 load_dotenv()
 
 
 def run_agent():
-    """Run the time zone agent using Google ADK."""
+    """Run the time zone agent using Google Genai API with tools."""
 
     # Check for API key
     api_key = os.getenv("GOOGLE_API_KEY")
@@ -20,6 +21,18 @@ def run_agent():
         print("Error: GOOGLE_API_KEY not found in environment variables.")
         print("Please set it in your .env file or environment.")
         return
+
+    # Create the client
+    client = genai.Client(api_key=api_key)
+
+    # Create a chat with automatic tool calling
+    chat = client.chats.create(
+        model='gemini-1.5-flash-002',
+        config={
+            'tools': [get_current_time],
+            'automatic_tool_calling': True
+        }
+    )
 
     print("=" * 60)
     print("Time Zone Agent - Ask me about the current time anywhere!")
@@ -42,9 +55,9 @@ def run_agent():
             continue
 
         try:
-            # Send message to ADK agent and get response
-            response = root_agent.send_message(user_input)
-            print(f"\nAgent: {response}\n")
+            # Send message and get response
+            response = chat.send_message(user_input)
+            print(f"\nAgent: {response.text}\n")
 
         except Exception as e:
             print(f"\nError: {e}\n")
