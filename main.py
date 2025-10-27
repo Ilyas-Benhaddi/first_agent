@@ -1,34 +1,25 @@
 """
-Time Zone Agent - A simple example agent built with Google's Gemini API
+Time Zone Agent - A simple example agent built with Google ADK
 This agent can tell you the current time in different cities around the world.
 """
 
 import os
 from dotenv import load_dotenv
-import google.generativeai as genai
-from first_agent.agent import get_current_time
+from first_agent.agent import root_agent
 
 # Load environment variables
 load_dotenv()
 
 
 def run_agent():
-    """Run the time zone agent in an interactive loop."""
+    """Run the time zone agent using Google ADK."""
 
-    # Initialize the Google Gemini client
+    # Check for API key
     api_key = os.getenv("GOOGLE_API_KEY")
     if not api_key:
         print("Error: GOOGLE_API_KEY not found in environment variables.")
         print("Please set it in your .env file or environment.")
         return
-
-    genai.configure(api_key=api_key)
-    
-    # Create the model with function calling
-    model = genai.GenerativeModel(
-        'gemini-1.5-flash',
-        tools=[get_current_time]
-    )
 
     print("=" * 60)
     print("Time Zone Agent - Ask me about the current time anywhere!")
@@ -38,9 +29,6 @@ def run_agent():
     print("\nType 'quit' or 'exit' to end the conversation.")
     print("=" * 60)
     print()
-
-    # Start a chat session
-    chat = model.start_chat(enable_automatic_function_calling=True)
 
     while True:
         # Get user input
@@ -54,10 +42,10 @@ def run_agent():
             continue
 
         try:
-            # Send message and get response
-            response = chat.send_message(user_input)
-            print(f"\nAgent: {response.text}\n")
-            
+            # Send message to ADK agent and get response
+            response = root_agent.send_message(user_input)
+            print(f"\nAgent: {response}\n")
+
         except Exception as e:
             print(f"\nError: {e}\n")
 
