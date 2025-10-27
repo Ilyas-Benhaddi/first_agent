@@ -1,15 +1,15 @@
 # Time Zone Agent
 
-A simple example agent built with Anthropic's SDK that demonstrates how to create an AI agent with custom tools. This agent can tell you the current time in different cities around the world.
+A simple example agent built with Google ADK (Agent Development Kit) that demonstrates how to create an AI agent with custom tools. This agent can tell you the current time in different cities around the world.
 
 ## What This Example Teaches
 
-This project demonstrates the core concepts of building an agent with the Anthropic SDK:
+This project demonstrates the core concepts of building an agent with Google ADK:
 
 1. **Tool Definition**: How to define tools (functions) that the AI can use
-2. **Tool Schema**: How to structure tool descriptions so the AI knows when and how to use them
+2. **Agent Configuration**: How to configure an ADK agent with tools and instructions
 3. **Conversation Loop**: How to manage a back-and-forth conversation with tool usage
-4. **Tool Execution**: How to execute tools and return results to the AI
+4. **ADK Web Visualization**: The agent can be visualized in ADK web interface
 5. **Project Structure**: How to organize a simple agent project
 
 ## Features
@@ -35,7 +35,7 @@ This project demonstrates the core concepts of building an agent with the Anthro
 ## Prerequisites
 
 - Python 3.8 or higher
-- An Anthropic API key
+- A Google AI Studio API key (get one at https://aistudio.google.com/)
 
 ## Installation
 
@@ -54,12 +54,13 @@ pip install -r requirements.txt
 
 Create a `.env` file in the project root:
 ```bash
-ANTHROPIC_API_KEY=your_api_key_here
+GOOGLE_API_KEY=your_google_api_key_here
+GOOGLE_GENAI_USE_VERTEXAI=FALSE
 ```
 
 Or export it as an environment variable:
 ```bash
-export ANTHROPIC_API_KEY=your_api_key_here
+export GOOGLE_API_KEY=your_api_key_here
 ```
 
 ## Usage
@@ -99,30 +100,22 @@ first_agent/
 
 ### 1. Tool Definition (agent.py)
 
-The agent has access to one tool: `get_current_time`. The tool is defined with:
-- A clear description for the AI
-- An input schema (what parameters it accepts)
-- Implementation logic (the actual Python function)
+The agent has access to one tool: `get_current_time`. The tool is defined as a Python function with:
+- A clear docstring describing what it does
+- Type hints for parameters and return values
+- Implementation logic
 
-### 2. Tool Schema
+### 2. Agent Configuration
 
 ```python
-TOOLS = [
-    {
-        "name": "get_current_time",
-        "description": "Get the current time in a specific city...",
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "city": {
-                    "type": "string",
-                    "description": "The name of the city..."
-                }
-            },
-            "required": ["city"]
-        }
-    }
-]
+from google.adk import Agent
+
+root_agent = Agent(
+    name="TimeZoneAgent",
+    model="gemini-1.5-flash-002",
+    instruction="You are a helpful time zone assistant...",
+    tools=[get_current_time]
+)
 ```
 
 ### 3. Conversation Loop (main.py)
@@ -130,9 +123,16 @@ TOOLS = [
 The agent follows this flow:
 1. User sends a message
 2. AI decides if it needs to use a tool
-3. If yes, tool is executed and result is sent back to AI
+3. If yes, tool is executed automatically by ADK and result is sent back to AI
 4. AI formulates a response with the tool results
 5. Response is shown to user
+
+### 4. ADK Web Visualization
+
+The agent can be visualized in the ADK web interface:
+1. The agent is exported via `first_agent/__init__.py` as `root_agent`
+2. Import it in ADK web: `from first_agent import root_agent`
+3. The web interface will show the agent's conversation flow and tool calls
 
 ## Extending This Example
 
@@ -178,11 +178,34 @@ AI: "The current time in Tokyo is 3:45 PM"
 User sees response
 ```
 
+## ADK Web Visualization
+
+To visualize this agent in the ADK web interface:
+
+1. Install google-adk if not already installed:
+```bash
+pip install google-adk
+```
+
+2. Make sure your `.env` file is configured with your Google API key
+
+3. Import the agent in ADK web:
+```python
+from first_agent import root_agent
+```
+
+4. The agent will appear in the ADK web interface where you can:
+   - See the conversation flow
+   - Monitor tool calls
+   - Debug agent behavior
+   - Test different queries
+
 ## Troubleshooting
 
-**"ANTHROPIC_API_KEY not found"**
+**"GOOGLE_API_KEY not found"**
 - Make sure your `.env` file exists and contains the key
 - Or export it as an environment variable
+- Get your API key from https://aistudio.google.com/
 
 **"Module not found"**
 - Run `pip install -r requirements.txt`
@@ -194,9 +217,9 @@ User sees response
 
 ## Learning Resources
 
-- [Anthropic API Documentation](https://docs.anthropic.com)
-- [Tool Use Guide](https://docs.anthropic.com/claude/docs/tool-use)
-- [Python SDK](https://github.com/anthropics/anthropic-sdk-python)
+- [Google ADK Documentation](https://ai.google.dev/adk)
+- [Google AI Studio](https://aistudio.google.com/)
+- [Gemini API Documentation](https://ai.google.dev/docs)
 
 ## License
 
